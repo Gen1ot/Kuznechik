@@ -2,9 +2,12 @@
 # 04-Jan-15 Markku-Juhani O. Saarinen <mjos@iki.fi>
 
 BIN	= xtest
-OBJS	= main.o \
-	kuznechik_128bit.o
-#	kuznechik_8bit.o
+OBJS	= main.o kuznechik_128bit.o
+#OBJS	= main.o kuznechik_128bit_regs.o
+#OBJS	= main.o kuznechik_128bit_base.o
+#OBJS	= main.o kuznechik_128bit_withL.o
+#OBJS	= main.o kuznechik_128bit_withLS.o
+#OBJS	= main.o kuznechik_128bit_withLSTables.o
 
 DIST	= kuznechik
 

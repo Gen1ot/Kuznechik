@@ -84,7 +84,7 @@ static const uint8_t kuz_pi_inv[0x100] = {
 // Linear vector from sect 5.1.2
 
 static const uint8_t kuz_lvec[16] = {
-	0x94, 0x20, 0x85, 0x10, 0xC2, 0xC0, 0x01, 0xFB, 
+	0x94, 0x20, 0x85, 0x10, 0xC2, 0xC0, 0x01, 0xFB,
 	0x01, 0xC0, 0xC2, 0x10, 0x85, 0x20, 0x94, 0x01
 };
 
@@ -94,25 +94,25 @@ static const uint8_t kuz_lvec[16] = {
 static uint8_t kuz_mul_gf256(uint8_t x, uint8_t y)
 {
 	uint8_t z;
-	
+
 	z = 0;
-	while (y) {		
+	while (y) {
 		if (y & 1)
 			z ^= x;
 		x = (x << 1) ^ (x & 0x80 ? 0xC3 : 0x00);
 		y >>= 1;
 	}
-		
+
 	return z;
 }
 
 // linear operation l
 
-static void kuz_l(w128_t *w)
+static void kuz_l(w128_t* w)
 {
 	int i, j;
 	uint8_t x;
-	
+
 	// 16 rounds
 	for (j = 0; j < 16; j++) {
 
@@ -129,17 +129,17 @@ static void kuz_l(w128_t *w)
 
 // inverse of linear operation l
 
-static void kuz_l_inv(w128_t *w)
+static void kuz_l_inv(w128_t* w)
 {
 	int i, j;
 	uint8_t x;
-	
+
 	// 16 rounds
 	for (j = 0; j < 16; j++) {
 
 		x = w->b[0];
 		for (i = 0; i < 15; i++) {
-			w->b[i] = w->b[i + 1];	
+			w->b[i] = w->b[i + 1];
 			x ^= kuz_mul_gf256(w->b[i], kuz_lvec[i]);
 		}
 		w->b[15] = x;
@@ -154,11 +154,11 @@ void kuz_init()
 }
 // key setup
 
-void kuz_set_encrypt_key(kuz_key_t *kuz, const uint8_t key[32])
+void kuz_set_encrypt_key(kuz_key_t* kuz, const uint8_t key[32])
 {
 	int i, j;
 	w128_t c, x, y, z;
-		
+
 	for (i = 0; i < 16; i++) {
 		// this will be have to changed for little-endian systems
 		x.b[i] = key[i];
@@ -177,7 +177,7 @@ void kuz_set_encrypt_key(kuz_key_t *kuz, const uint8_t key[32])
 		c.q[1] = 0;
 		c.b[15] = i;		// load round in lsb
 		kuz_l(&c);
-		
+
 		z.q[0] = x.q[0] ^ c.q[0];
 		z.q[1] = x.q[1] ^ c.q[1];
 		for (j = 0; j < 16; j++)
@@ -185,7 +185,7 @@ void kuz_set_encrypt_key(kuz_key_t *kuz, const uint8_t key[32])
 		kuz_l(&z);
 		z.q[0] ^= y.q[0];
 		z.q[1] ^= y.q[1];
-		
+
 		y.q[0] = x.q[0];
 		y.q[1] = x.q[1];
 
@@ -203,20 +203,20 @@ void kuz_set_encrypt_key(kuz_key_t *kuz, const uint8_t key[32])
 
 // these two funcs are identical in the simple implementation
 
-void kuz_set_decrypt_key(kuz_key_t *kuz, const uint8_t key[32])
+void kuz_set_decrypt_key(kuz_key_t* kuz, const uint8_t key[32])
 {
 	kuz_set_encrypt_key(kuz, key);
 }
 
 // encrypt a block - 8 bit way
 
-void kuz_encrypt_block(kuz_key_t *key, void *blk)
+void kuz_encrypt_block(kuz_key_t* key, void* blk)
 {
 	int i, j;
 	w128_t x;
 
-	x.q[0] = ((uint64_t *) blk)[0];
-	x.q[1] = ((uint64_t *) blk)[1];
+	x.q[0] = ((uint64_t*)blk)[0];
+	x.q[1] = ((uint64_t*)blk)[1];
 
 	for (i = 0; i < 9; i++) {
 
@@ -227,31 +227,30 @@ void kuz_encrypt_block(kuz_key_t *key, void *blk)
 			x.b[j] = kuz_pi[x.b[j]];
 		kuz_l(&x);
 	}
-	((uint64_t *) blk)[0] = x.q[0] ^ key->k[9].q[0];
-	((uint64_t *) blk)[1] = x.q[1] ^ key->k[9].q[1];
+	((uint64_t*)blk)[0] = x.q[0] ^ key->k[9].q[0];
+	((uint64_t*)blk)[1] = x.q[1] ^ key->k[9].q[1];
 }
 
 // decrypt a block - 8 bit way
 
-void kuz_decrypt_block(kuz_key_t *key, void *blk)
+void kuz_decrypt_block(kuz_key_t* key, void* blk)
 {
 	int i, j;
 	w128_t x;
 
-	x.q[0] = ((uint64_t *) blk)[0] ^ key->k[9].q[0];
-	x.q[1] = ((uint64_t *) blk)[1] ^ key->k[9].q[1];
+	x.q[0] = ((uint64_t*)blk)[0] ^ key->k[9].q[0];
+	x.q[1] = ((uint64_t*)blk)[1] ^ key->k[9].q[1];
 
 	for (i = 8; i >= 0; i--) {
-	
+
 		kuz_l_inv(&x);
 		for (j = 0; j < 16; j++)
 			x.b[j] = kuz_pi_inv[x.b[j]];
-	
-		x.q[0] ^= key->k[i].q[0];	
+
+		x.q[0] ^= key->k[i].q[0];
 		x.q[1] ^= key->k[i].q[1];
 	}
-	((uint64_t *) blk)[0] = x.q[0];
-	((uint64_t *) blk)[1] = x.q[1];
+	((uint64_t*)blk)[0] = x.q[0];
+	((uint64_t*)blk)[1] = x.q[1];
 }
-
 
