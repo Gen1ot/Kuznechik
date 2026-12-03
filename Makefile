@@ -1,6 +1,3 @@
-# Makefile
-# 04-Jan-15 Markku-Juhani O. Saarinen <mjos@iki.fi>
-
 BIN	= xtest
 OBJS	= main.o kuznechik_128bit.o
 #OBJS	= main.o kuznechik_128bit_regs.o
